@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Venue Voting Tool - Help your team choose the perfect venue">
+    <meta name="theme-color" content="#1a365d">
+    <title>Venue Voting Tool</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗳️</text></svg>">
+</head>
+<body>
+    <!-- Site Access Gate -->
+    <div id="siteGateScreen" class="auth-container">
+        <div class="card auth-card">
+            <div class="auth-logo">
+                <h1>🔐 Access Required</h1>
+                <p>Enter the site password to continue</p>
+            </div>
+            <form id="siteGateForm">
+                <div class="form-group">
+                    <label class="form-label" for="sitePassword">Site Password</label>
+                    <input type="password" id="sitePassword" name="sitePassword" class="form-input"
+                           placeholder="Enter site password" required autocomplete="off">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-lg">Enter Site</button>
+            </form>
+            <div id="siteGateError" class="alert alert-error hidden" style="margin-top: 15px;">
+                Incorrect password. Please try again.
+            </div>
+        </div>
+    </div>
+
+    <!-- Authentication Screen -->
+    <div id="authScreen" class="auth-container hidden">
+        <div class="card auth-card">
+            <div class="auth-logo">
+                <h1>🗳️ Venue Voting</h1>
+                <p>Help your team choose the perfect venue</p>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" data-tab="join">Join Event</button>
+                <button class="tab" data-tab="create">Create Event</button>
+            </div>
+
+            <!-- Join Event Tab -->
+            <div id="joinTab" class="tab-content">
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label class="form-label" for="invitationCode">Invitation Code</label>
+                        <input type="text" id="invitationCode" name="invitationCode" class="form-input"
+                               placeholder="Enter code (e.g., ABC12345)" required autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="username">Username</label>
+                        <input type="text" id="username" name="username" class="form-input"
+                               placeholder="Choose a username" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="password">Password</label>
+                        <input type="password" id="password" name="password" class="form-input"
+                               placeholder="Create a password" required autocomplete="new-password" minlength="4">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">Create Account</button>
+                </form>
+
+                <div class="auth-divider"><span>Already have an account?</span></div>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label" for="loginCode">Invitation Code</label>
+                        <input type="text" id="loginCode" name="loginCode" class="form-input"
+                               placeholder="Enter code" required autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="loginUsername">Username</label>
+                        <input type="text" id="loginUsername" name="loginUsername" class="form-input"
+                               placeholder="Your username" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" name="loginPassword" class="form-input"
+                               placeholder="Your password" required autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn btn-secondary btn-block">Sign In</button>
+                </form>
+            </div>
+
+            <!-- Create Event Tab -->
+            <div id="createTab" class="tab-content hidden">
+                <form id="createEventForm">
+                    <div class="form-group">
+                        <label class="form-label" for="eventName">Event Name</label>
+                        <input type="text" id="eventName" name="eventName" class="form-input"
+                               placeholder="e.g., Team Dinner 2024" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="eventDescription">Description (optional)</label>
+                        <textarea id="eventDescription" name="eventDescription" class="form-input"
+                                  placeholder="Add details about the event..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">Create Event</button>
+                </form>
+                <p style="margin-top: 20px; text-align: center; color: var(--gray-500); font-size: 0.875rem;">
+                    You'll receive an invitation code to share with your team
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Screen -->
+    <div id="dashboardScreen" class="hidden">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <a href="#" class="logo">🗳️ Venue<span>Voting</span></a>
+                <div class="user-info">
+                    <span class="event-badge" id="currentEvent">Event Name</span>
+                    <span class="user-badge">👤 <span id="currentUser">Username</span></span>
+                    <button id="logoutBtn" class="btn btn-sm btn-secondary">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <!-- Progress Steps -->
+            <div class="progress-steps">
+                <div class="progress-step active" data-step="collecting">
+                    <div class="step-number">1</div>
+                    <div class="step-label">Submit Venues</div>
+                </div>
+                <div class="progress-step" data-step="voting">
+                    <div class="step-number">2</div>
+                    <div class="step-label">Vote</div>
+                </div>
+                <div class="progress-step" data-step="results">
+                    <div class="step-number">3</div>
+                    <div class="step-label">Results</div>
+                </div>
+            </div>
+
+            <!-- Admin Controls -->
+            <div id="adminControls" class="card hidden">
+                <div class="admin-title">⚙️ Admin Controls</div>
+                <p style="margin-bottom: 15px; color: var(--gray-500);">
+                    Share invitation code: <code id="inviteCodeDisplay" style="background: var(--gray-100); padding: 2px 8px; border-radius: 4px;">CODE</code>
+                </p>
+                <div class="status-buttons">
+                    <button class="status-btn btn btn-primary" data-status="collecting">
+                        Collecting Venues
+                    </button>
+                    <button class="status-btn btn btn-outline" data-status="voting">
+                        Open Voting
+                    </button>
+                    <button class="status-btn btn btn-outline" data-status="results">
+                        Show Results
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="card">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalUsers">0</div>
+                        <div class="stat-label">Participants</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="venuesSubmitted">0</div>
+                        <div class="stat-label">Venues</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="votesCast">0</div>
+                        <div class="stat-label">Votes Cast</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Venue Submission Section -->
+            <div id="venueSubmission" class="card hidden">
+                <div class="card-header">
+                    <h2 class="card-title">Submit Your Venue</h2>
+                    <p class="card-subtitle">Share a venue suggestion with your team</p>
+                </div>
+                <form id="venueForm">
+                    <div class="form-group">
+                        <label class="form-label" for="venueName">Venue Name *</label>
+                        <input type="text" id="venueName" name="venueName" class="form-input"
+                               placeholder="e.g., The Italian Kitchen" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="googleMapsLink">Google Maps Link *</label>
+                        <input type="url" id="googleMapsLink" name="googleMapsLink" class="form-input"
+                               placeholder="Paste Google Maps share link" required>
+                        <small style="color: var(--gray-500); display: block; margin-top: 5px;">
+                            Open Google Maps, find the venue, click "Share" and paste the link here
+                        </small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="venueAddress">Address (optional)</label>
+                        <input type="text" id="venueAddress" name="venueAddress" class="form-input"
+                               placeholder="Full street address">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="venueType">Venue Type (optional)</label>
+                        <select id="venueType" name="venueType" class="form-input">
+                            <option value="">Select type...</option>
+                            <option value="Restaurant">Restaurant</option>
+                            <option value="Hotel">Hotel</option>
+                            <option value="Bar">Bar</option>
+                            <option value="Cafe">Cafe</option>
+                            <option value="Event Space">Event Space</option>
+                            <option value="Conference Center">Conference Center</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg">Submit Venue</button>
+                </form>
+            </div>
+
+            <!-- Venues List Section -->
+            <div id="venuesList" class="card hidden">
+                <div class="card-header">
+                    <h2 class="card-title">Submitted Venues</h2>
+                    <p class="card-subtitle">Waiting for all participants to submit their suggestions</p>
+                </div>
+                <div id="venuesContainer"></div>
+            </div>
+
+            <!-- Voting Section -->
+            <div id="votingSection" class="card hidden">
+                <div class="card-header">
+                    <h2 class="card-title">Cast Your Vote</h2>
+                    <p class="card-subtitle">Select your preferred venue (you cannot vote for your own submission)</p>
+                </div>
+                <div id="votingContainer"></div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" class="card hidden">
+                <div class="card-header">
+                    <h2 class="card-title">🏆 Results</h2>
+                    <p class="card-subtitle">The votes are in!</p>
+                </div>
+                <div id="resultsContainer"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Event Created Modal -->
+    <div id="eventCreatedModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">🎉 Event Created!</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Share this invitation code with your team:</strong></p>
+                <div class="code-display" id="invitationCode">CODE</div>
+
+                <p style="margin-top: 20px;"><strong>Your admin code (keep this private):</strong></p>
+                <div class="code-display" id="adminCode">ADMIN-CODE</div>
+
+                <div class="alert alert-warning" style="margin-top: 20px;">
+                    <strong>Important:</strong> Save these codes! The admin code gives you control over the event phases.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="copyCodeBtn" class="btn btn-primary">Copy Codes</button>
+                <button class="btn btn-secondary modal-close">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/app.js"></script>
+</body>
+</html>
